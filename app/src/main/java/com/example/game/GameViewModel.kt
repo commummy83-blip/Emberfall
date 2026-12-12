@@ -70,6 +70,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // UI Dialog States
     var showBonfireDialog by mutableStateOf(false)
     var showInventoryDialog by mutableStateOf(false)
+    var showProgressionScreen by mutableStateOf(false)
     var showNpcDialog by mutableStateOf(false)
     var showVictoryScreen by mutableStateOf(false)
     var isDead by mutableStateOf(false)
@@ -305,6 +306,36 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         player.currentHp = stats.maxHealth
         player.currentStamina = stats.maxStamina
         audio.playLevelUp()
+    }
+
+    fun onConfirmStatAllocation(
+        newVigor: Int,
+        newEndurance: Int,
+        newStrength: Int,
+        newDexterity: Int,
+        totalCost: Int
+    ) {
+        val totalLevelsGained = (newVigor - stats.vigor) +
+                (newEndurance - stats.endurance) +
+                (newStrength - stats.strength) +
+                (newDexterity - stats.dexterity)
+
+        if (stats.souls >= totalCost && totalLevelsGained > 0) {
+            stats = stats.copy(
+                level = stats.level + totalLevelsGained,
+                souls = stats.souls - totalCost,
+                vigor = newVigor,
+                endurance = newEndurance,
+                strength = newStrength,
+                dexterity = newDexterity
+            )
+            player.stats = stats
+            player.currentHp = stats.maxHealth
+            player.currentStamina = stats.maxStamina
+            player.currentPoise = stats.maxPoise
+            audio.playLevelUp()
+            particles.spawnEmbers(player.pos, count = 30, color = com.example.ui.theme.EmberGlow)
+        }
     }
 
     fun travelToRegion(newRegion: WorldRegion) {

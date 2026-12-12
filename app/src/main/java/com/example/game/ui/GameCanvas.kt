@@ -420,30 +420,76 @@ private fun DrawScope.drawEnemy(
         )
     }
 
-    // Stagger / Stun indicator stars
+    // Overhead Health & Poise Bar for all non-boss mobs
+    if (!enemy.type.isBoss) {
+        val barW = 54f
+        val hpRatio = (enemy.currentHp / enemy.type.maxHp).coerceIn(0f, 1f)
+        val poiseRatio = (enemy.poise / enemy.maxPoise).coerceIn(0f, 1f)
+        val barY = sp.y - bodyRadius * 2.7f
+
+        // Enemy Name
+        drawContext.canvas.nativeCanvas.apply {
+            val namePaint = android.graphics.Paint().apply {
+                color = android.graphics.Color.WHITE
+                textSize = 18f
+                isFakeBoldText = true
+                textAlign = android.graphics.Paint.Align.CENTER
+                setShadowLayer(3f, 1f, 1f, android.graphics.Color.BLACK)
+            }
+            drawText(enemy.type.displayName, sp.x, barY - 7f, namePaint)
+        }
+
+        // Health Bar Background
+        drawRect(
+            color = Color(0xCC1A0808),
+            topLeft = Offset(sp.x - barW / 2f, barY),
+            size = Size(barW, 6f)
+        )
+        // Health Bar Fill
+        drawRect(
+            color = HealthRed,
+            topLeft = Offset(sp.x - barW / 2f, barY),
+            size = Size(barW * hpRatio, 6f)
+        )
+        // Health Bar Border
+        drawRect(
+            color = Color(0xAA000000),
+            topLeft = Offset(sp.x - barW / 2f, barY),
+            size = Size(barW, 6f),
+            style = Stroke(width = 1f)
+        )
+
+        // Poise Bar underneath
+        drawRect(
+            color = Color(0xCC2A2412),
+            topLeft = Offset(sp.x - barW / 2f, barY + 7f),
+            size = Size(barW, 3f)
+        )
+        drawRect(
+            color = Color(0xFFFBBF24),
+            topLeft = Offset(sp.x - barW / 2f, barY + 7f),
+            size = Size(barW * poiseRatio, 3f)
+        )
+    }
+
+    // Stagger / Stun indicator stars & Riposte Prompt
     if (enemy.isStaggered) {
         val starAngle = time * 8f
         drawCircle(
             color = EmberGlow,
-            radius = 4f,
-            center = Offset(sp.x + cos(starAngle) * 16f, sp.y - bodyRadius * 2.5f + sin(starAngle) * 6f)
+            radius = 5f,
+            center = Offset(sp.x + cos(starAngle) * 18f, sp.y - bodyRadius * 3.2f + sin(starAngle) * 6f)
         )
-    }
-
-    // Overhead Mini Health & Poise Bar (for non-boss mobs)
-    if (!enemy.type.isBoss) {
-        val barW = 38f
-        val hpRatio = (enemy.currentHp / enemy.type.maxHp).coerceIn(0f, 1f)
-        drawRect(
-            color = Color(0xFF1E0A0A),
-            topLeft = Offset(sp.x - barW / 2f, sp.y - bodyRadius * 2.8f),
-            size = Size(barW, 4f)
-        )
-        drawRect(
-            color = HealthRed,
-            topLeft = Offset(sp.x - barW / 2f, sp.y - bodyRadius * 2.8f),
-            size = Size(barW * hpRatio, 4f)
-        )
+        drawContext.canvas.nativeCanvas.apply {
+            val critPaint = android.graphics.Paint().apply {
+                color = android.graphics.Color.YELLOW
+                textSize = 20f
+                isFakeBoldText = true
+                textAlign = android.graphics.Paint.Align.CENTER
+                setShadowLayer(4f, 1f, 1f, android.graphics.Color.BLACK)
+            }
+            drawText("STAGGERED! [CRITICAL]", sp.x, sp.y - bodyRadius * 3.4f, critPaint)
+        }
     }
 
     // Lock-on Target Reticle
@@ -481,8 +527,21 @@ private fun DrawScope.drawPlayer(
         size = Size(36f, 16f)
     )
 
-    // Rolling animation (compressed / rotating)
+    // Rolling animation (compressed / rotating with ethereal i-frames aura)
     if (player.isRolling) {
+        if (player.isInvulnerable) {
+            drawCircle(
+                color = Color(0x6638BDF8),
+                radius = 22f,
+                center = Offset(sp.x, sp.y - 8f)
+            )
+            drawCircle(
+                color = Color(0xFF7DD3FC),
+                radius = 18f,
+                center = Offset(sp.x, sp.y - 8f),
+                style = Stroke(width = 2.5f)
+            )
+        }
         drawCircle(
             color = Color(0xFF6B6675),
             radius = 14f,

@@ -37,4 +37,20 @@ class ExampleUnitTest {
         val rollTier = equip.getRollTier(45f)
         assertEquals(RollTier.FAST, rollTier)
     }
+
+    @Test
+    fun testStatAllocationProgression() {
+        val baseStats = CharacterStats(level = 1, souls = 1000, vigor = 10, endurance = 10, strength = 12, dexterity = 11)
+        val upgradedStats = baseStats.copy(
+            level = baseStats.level + 3,
+            souls = baseStats.souls - 450,
+            vigor = baseStats.vigor + 1,
+            endurance = baseStats.endurance + 1,
+            strength = baseStats.strength + 1
+        )
+        assertEquals(4, upgradedStats.level)
+        assertTrue(upgradedStats.maxHealth > baseStats.maxHealth)
+        assertTrue(upgradedStats.maxStamina > baseStats.maxStamina)
+        assertEquals(550, upgradedStats.souls)
+    }
 }

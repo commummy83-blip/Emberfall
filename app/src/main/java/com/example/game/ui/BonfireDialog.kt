@@ -58,6 +58,7 @@ fun BonfireDialog(
     currentRegion: WorldRegion,
     onRest: () -> Unit,
     onLevelUpStat: (statName: String) -> Unit,
+    onOpenProgression: () -> Unit,
     onTravel: (WorldRegion) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -131,7 +132,10 @@ fun BonfireDialog(
                             }
 
                             Button(
-                                onClick = { activeTab = BonfireTab.LEVEL_UP },
+                                onClick = {
+                                    onDismiss()
+                                    onOpenProgression()
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2C2238)),
                                 modifier = Modifier
                                     .fillMaxWidth()

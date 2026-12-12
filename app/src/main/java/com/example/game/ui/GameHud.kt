@@ -20,12 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Backpack
 import androidx.compose.material.icons.filled.Fireplace
 import androidx.compose.material.icons.filled.LocalPharmacy
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +55,7 @@ fun StatBar(
     max: Float,
     fillColor: Color,
     bgColor: Color,
+    label: String? = null,
     heightDp: Int = 14,
     modifier: Modifier = Modifier
 ) {
@@ -69,7 +67,7 @@ fun StatBar(
             .height(heightDp.dp)
             .clip(RoundedCornerShape(3.dp))
             .background(bgColor)
-            .border(1.dp, Color(0x55000000), RoundedCornerShape(3.dp))
+            .border(1.dp, Color(0x66000000), RoundedCornerShape(3.dp))
     ) {
         Box(
             modifier = Modifier
@@ -81,6 +79,17 @@ fun StatBar(
                     )
                 )
         )
+        if (label != null) {
+            Text(
+                text = label,
+                color = Color(0xFFF1EEF7),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 6.dp)
+            )
+        }
     }
 }
 
@@ -90,12 +99,13 @@ fun GameHud(
     currentRegion: WorldRegion,
     activeBoss: EnemyEntity?,
     onOpenInventory: () -> Unit,
+    onOpenProgression: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         // Top Header Row: Player Vitals (Left) & Souls + Region + Menu (Right)
         Row(
@@ -105,27 +115,29 @@ fun GameHud(
         ) {
             // Left: Vitals Cluster (Health, Stamina, Poise)
             Column(
-                modifier = Modifier.width(180.dp),
+                modifier = Modifier.width(190.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Health Bar
+                // Health Bar with numerical readout
                 StatBar(
                     current = player.currentHp,
                     max = player.stats.maxHealth,
                     fillColor = HealthRed,
                     bgColor = HealthRedDark,
+                    label = "HP ${player.currentHp.toInt()} / ${player.stats.maxHealth.toInt()}",
                     heightDp = 16,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Stamina Bar
+                // Stamina Bar with numerical readout
                 StatBar(
                     current = player.currentStamina,
                     max = player.stats.maxStamina,
                     fillColor = StaminaGreen,
                     bgColor = StaminaGreenDark,
-                    heightDp = 10,
-                    modifier = Modifier.fillMaxWidth(0.9f)
+                    label = "STAM ${player.currentStamina.toInt()} / ${player.stats.maxStamina.toInt()}",
+                    heightDp = 13,
+                    modifier = Modifier.fillMaxWidth(0.92f)
                 )
 
                 // Poise Bar
@@ -134,8 +146,9 @@ fun GameHud(
                     max = player.stats.maxPoise,
                     fillColor = PoiseYellow,
                     bgColor = Color(0xFF3E3314),
-                    heightDp = 6,
-                    modifier = Modifier.fillMaxWidth(0.75f)
+                    label = "POISE ${player.currentPoise.toInt()}",
+                    heightDp = 9,
+                    modifier = Modifier.fillMaxWidth(0.78f)
                 )
 
                 // Quick Item Status Indicators (Flasks & Buffs)
@@ -195,43 +208,63 @@ fun GameHud(
                 }
             }
 
-            // Right: Gathered Souls, Region badge, and Inventory Button
+            // Right: Gathered Souls, Progression / Stats Button, Inventory Button
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // Souls Counter
+                    // Souls Counter (Clickable to open Stats / Level-up!)
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xDD191422))
+                            .background(Color(0xEE191422))
                             .border(1.dp, EmberGold, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                            .clickable { onOpenProgression() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Whatshot,
                             contentDescription = "Souls",
                             tint = EmberGlow,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "${player.stats.souls} Souls",
+                            text = "${player.stats.souls}",
                             color = EmberGlow,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+
+                    // Dedicated Stats & Level Up Button
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xDD191422))
+                            .border(1.5.dp, Color(0xFFF59E0B), CircleShape)
+                            .testTag("progression_button")
+                            .clickable { onOpenProgression() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.TrendingUp,
+                            contentDescription = "Character Progression",
+                            tint = Color(0xFFF59E0B),
+                            modifier = Modifier.size(19.dp)
                         )
                     }
 
                     // Inventory & Equipment Button
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(36.dp)
                             .clip(CircleShape)
                             .background(Color(0xDD191422))
                             .border(1.5.dp, EmberGold, CircleShape)
@@ -243,7 +276,7 @@ fun GameHud(
                             imageVector = Icons.Default.Backpack,
                             contentDescription = "Inventory",
                             tint = EmberGold,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
@@ -252,7 +285,7 @@ fun GameHud(
                 Text(
                     text = currentRegion.displayName,
                     color = Color(0xFFD4CEE2),
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -274,9 +307,9 @@ fun GameHud(
                     Text(
                         text = activeBoss.type.displayName.uppercase(),
                         color = Color(0xFFFFEEEE),
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.8.sp
+                        letterSpacing = 1.6.sp
                     )
                     Text(
                         text = if (activeBoss.bossPhase == 2) "— LORD OF THE ASHEN HEARTH (PHASE II) —" else "— TYRANT OF CINDERS —",
@@ -288,15 +321,16 @@ fun GameHud(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Boss Health Bar
+                    // Boss Health Bar with numerical text
                     StatBar(
                         current = activeBoss.currentHp,
                         max = activeBoss.type.maxHp,
                         fillColor = if (activeBoss.bossPhase == 2) Color(0xFFFF2200) else HealthRed,
                         bgColor = Color(0xFF2E0909),
-                        heightDp = 14,
+                        label = "${activeBoss.currentHp.toInt()} / ${activeBoss.type.maxHp.toInt()}",
+                        heightDp = 15,
                         modifier = Modifier
-                            .fillMaxWidth(0.92f)
+                            .fillMaxWidth(0.94f)
                             .border(1.dp, EmberGold, RoundedCornerShape(3.dp))
                     )
                 }

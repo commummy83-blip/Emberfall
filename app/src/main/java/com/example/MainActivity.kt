@@ -123,6 +123,7 @@ fun EmberfallGameScreen(viewModel: GameViewModel = viewModel()) {
                     currentRegion = viewModel.currentRegion,
                     activeBoss = activeBoss,
                     onOpenInventory = { viewModel.showInventoryDialog = true },
+                    onOpenProgression = { viewModel.showProgressionScreen = true },
                     modifier = Modifier.weight(1f)
                 )
 
@@ -149,6 +150,7 @@ fun EmberfallGameScreen(viewModel: GameViewModel = viewModel()) {
         }
 
         // 3. Combat Touch Controls (Movement Joystick + Action Cluster)
+        val rollTier = viewModel.equipment.getRollTier(viewModel.stats.equipLoadMax)
         CombatControlsLayout(
             onMove = { viewModel.onJoystickMove(it) },
             onLightAttack = { viewModel.onLightAttack() },
@@ -160,6 +162,14 @@ fun EmberfallGameScreen(viewModel: GameViewModel = viewModel()) {
             onFlask = { viewModel.onFlask() },
             onFireResin = { viewModel.onFireResin() },
             onLockOn = { viewModel.onLockOnToggle() },
+            currentStamina = viewModel.player.currentStamina,
+            maxStamina = viewModel.stats.maxStamina,
+            lightAttackCost = viewModel.equipment.weapon.staminaCostLight,
+            heavyAttackCost = viewModel.equipment.weapon.staminaCostHeavy,
+            dodgeCost = rollTier.staminaCost,
+            rollTier = rollTier,
+            comboStep = viewModel.player.comboStep,
+            isInvulnerable = viewModel.player.isInvulnerable,
             interactPrompt = viewModel.interactPrompt,
             onInteract = { viewModel.onInteract() },
             modifier = Modifier
@@ -190,19 +200,32 @@ fun EmberfallGameScreen(viewModel: GameViewModel = viewModel()) {
             )
         }
 
-        // 6. Bonfire Rest & Level-Up Modal
+        // 6. Character Progression & Attributes Screen
+        if (viewModel.showProgressionScreen) {
+            com.example.game.ui.CharacterProgressionScreen(
+                currentStats = viewModel.stats,
+                equipment = viewModel.equipment,
+                onConfirmAllocation = { v, e, s, d, cost ->
+                    viewModel.onConfirmStatAllocation(v, e, s, d, cost)
+                },
+                onDismiss = { viewModel.showProgressionScreen = false }
+            )
+        }
+
+        // 7. Bonfire Rest & Level-Up Modal
         if (viewModel.showBonfireDialog) {
             BonfireDialog(
                 stats = viewModel.stats,
                 currentRegion = viewModel.currentRegion,
                 onRest = { viewModel.onRestAtBonfire() },
                 onLevelUpStat = { viewModel.onLevelUpStat(it) },
+                onOpenProgression = { viewModel.showProgressionScreen = true },
                 onTravel = { viewModel.travelToRegion(it) },
                 onDismiss = { viewModel.showBonfireDialog = false }
             )
         }
 
-        // 7. Inventory & Blacksmith Modal
+        // 8. Inventory & Blacksmith Modal
         if (viewModel.showInventoryDialog) {
             InventoryDialog(
                 stats = viewModel.stats,
@@ -216,14 +239,14 @@ fun EmberfallGameScreen(viewModel: GameViewModel = viewModel()) {
             )
         }
 
-        // 8. NPC Dialogue Modal
+        // 9. NPC Dialogue Modal
         if (viewModel.showNpcDialog) {
             NpcDialogueDialog(
                 onDismiss = { viewModel.showNpcDialog = false }
             )
         }
 
-        // 9. Lore & Combat Guide Dialog
+        // 10. Lore & Combat Guide Dialog
         if (showGuideDialog) {
             CombatGuideDialog(
                 onDismiss = { showGuideDialog = false }
