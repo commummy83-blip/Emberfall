@@ -1,0 +1,6 @@
+{
+  "name": "Emberfall",
+  "description": "A dark medieval fantasy Soulslike action RPG featuring challenging combat, stamina management, boss encounters, and character progression built with Jetpack Compose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
